@@ -1547,7 +1547,7 @@ fun AboutPage(appState: AppState) {
                 RowDivider()
                 SettingRow("后端", "Rust · 复用 src-tauri 业务模块")
                 RowDivider()
-                SettingRow("字体", "MiSans（小米官方授权，文件未修改）")
+                SettingRow("字体", "MiSans（版权归小米科技，字体文件未修改）")
                 RowDivider()
                 SettingRow("许可", "第三方组件遵循各自许可；不绕过 DRM 与付费墙")
             }
@@ -1555,7 +1555,8 @@ fun AboutPage(appState: AppState) {
 
         item {
             Text(
-                "本软件使用 MiSans 字体，版权归小米科技有限责任公司所有，按 MiSans 字体许可免费商用。",
+                "本软件使用了 MiSans 字体，版权归小米科技有限责任公司所有；字体文件未做修改，" +
+                    "使用须遵守 MiSans 字体知识产权许可协议。",
                 style = MiuixTheme.textStyles.footnote2,
                 color = Yt.textTertiary,
                 modifier = Modifier.padding(6.dp),

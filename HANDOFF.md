@@ -140,7 +140,7 @@ cargo test  --release -p ytd-backend        # 136 通过
   版本号仍是代码里的 1.0.5，所以产物名是 `Mistsora-1.0.5-Setup.exe`，与 tag 名不同名是有意的。
 - 安装包已构建并发布：`installer\build\dist\Mistsora-1.0.5-Setup.exe`（455.1 MB / 477,212,941 字节，
   含 `YTDSFX01` 尾巴，SHA-256 `39677d19dccb563a99aa5bd6c31538b2b043cba22c806e17c9e5ec1ae623cd37`）。
-- Release 已发布：<https://github.com/FogGlass/YT-Downloader-by-FogGlass/releases/tag/1.0.4-MIUIX>
+- Release 已发布：<https://github.com/FogGlass/Mistsora/releases/tag/1.0.4-MIUIX>
   （非草稿、非预发布，附件与本地文件哈希一致）。
 - 目标形态：同仓库双前端（Tauri 旧版 + Compose 新版），靠 tag 区分，不删除老源码。
 

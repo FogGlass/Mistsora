@@ -196,7 +196,7 @@ internal fun ColumnScope.WelcomePage(version: String, onAccept: () -> Unit, onEx
             BulletRow("本程序基于 yt-dlp 与 FFmpeg，仅用于下载你有权保存的内容，请遵守当地法律与平台条款。")
             BulletRow("安装会写入程序文件与内置运行库、可选的开始菜单/桌面快捷方式，以及当前用户的卸载信息。")
             BulletRow("你的设置与下载保存在安装目录的 data 文件夹；升级安装不会覆盖或删除它们。")
-            BulletRow("本软件使用 MiSans 字体（小米官方授权免费商用），字体文件未做修改。")
+            BulletRow("本软件使用了 MiSans 字体（版权归小米科技），字体文件未做修改，使用须遵守 MiSans 字体许可协议。")
         }
     }
 

@@ -5,7 +5,7 @@
 
 一款面向 Windows 的现代桌面视频下载工具。底层使用 **yt-dlp + FFmpeg**，上层有**两套前端**：
 旧版 **Tauri 2 + Rust + React 19 + TypeScript + Tailwind CSS v4**（tag `v1.0`–`v1.0.4`），
-新版 **Kotlin + Compose Desktop + 小米 Miuix**（tag [`1.0.4-MIUIX`](https://github.com/FogGlass/YT-Downloader-by-FogGlass/releases/tag/1.0.4-MIUIX)）。
+新版 **Kotlin + Compose Desktop + 小米 Miuix**（tag [`1.0.4-MIUIX`](https://github.com/FogGlass/Mistsora/releases/tag/1.0.4-MIUIX)）。
 两套 UI 共用同一份 Rust 下载逻辑。
 
 它不是"给 yt-dlp 套一层 GUI"：下载队列、暂停/继续、取消、只重试合并、
@@ -19,7 +19,7 @@
 > **两套前端并存**：Tauri + React 版原样保留（`src/` + `src-tauri/` + `src-setup/`），
 > 可检出 `v1.0.4` 独立构建；Compose 版在 `desktop/`、`installer/`、`backend/`、`setup/`、
 > `bootstrapper/`，构建方式见 [BUILD.md](BUILD.md)。
-> 最新安装包见 [Releases](https://github.com/FogGlass/YT-Downloader-by-FogGlass/releases/latest)
+> 最新安装包见 [Releases](https://github.com/FogGlass/Mistsora/releases/latest)
 > （`Mistsora-1.0.5-Setup.exe`，约 455 MiB）。
 
 ---
@@ -510,7 +510,7 @@ cargo build --release -p ytd-backend -p ytd-setup -p ytd-bootstrapper
 - 新后端（复用同一批模块）测试：`136` 全部通过；
 - 应用镜像 835.3 MB（含内置 FFmpeg + JRE 运行库），安装器镜像 980.8 MB，
   单文件安装包 **455.1 MiB**（477,212,941 字节）；
-- **已发布**：tag [`1.0.4-MIUIX`](https://github.com/FogGlass/YT-Downloader-by-FogGlass/releases/tag/1.0.4-MIUIX)，
+- **已发布**：tag [`1.0.4-MIUIX`](https://github.com/FogGlass/Mistsora/releases/tag/1.0.4-MIUIX)，
   附件 `Mistsora-1.0.5-Setup.exe`。tag 名里的 `1.0.4` 表示「在 1.0.4 基础上换前端」，
   程序内部版本号仍是 `1.0.5`，所以产物名带 1.0.5；
 - 仅支持 Windows 11 x64。
