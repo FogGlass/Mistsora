@@ -131,12 +131,16 @@ cargo test  --release -p ytd-backend        # 136 通过
   灰阶渐变 → `#797979` 中性灰；真实壁纸 3840×2400 → `#0F3373`（旧逻辑 `#043DFC`，过艳）。
 - UI 改动（第 2 条）**只做了编译验证**，没有实机截图；要截图得先跑通一次真实下载。
 
-## 6. 提交策略（用户明确要求）
+## 6. 提交与发布状态
 
-- **暂不提交**；本轮所有改动都在工作区。
-- 之后按 4 个 commit 拆分：①品牌迁移 ②桌面 UI ③安装器/后端 ④构建脚本与文档。
-- 打 tag `v1.1.0`，老 tag `v1.0.4` 保留；版本号建议 1.1.0（当前代码仍是 1.0.5）。
-- 参考 FlClash：同仓库双实现，靠 tag 区分，不删除老源码。
+- 2026-12-02 已按 4 个 commit 拆分并推送到 `origin/release/1.0.5`：
+  ①`refactor(host)` ②`feat(desktop)` ③`feat(backend)` ④`docs`。
+- tag **`1.0.4-MIUIX`**（附注 tag，正文就是 `RELEASE-NOTES-1.0.4-MIUIX.md`）指向 `a6e2142`；
+  老 tag `v1.0`–`v1.0.4` 与 `main` 都没动，两套前端靠 tag 区分。
+  版本号仍是代码里的 1.0.5，所以产物名是 `Mistsora-1.0.5-Setup.exe`，与 tag 名不同名是有意的。
+- 安装包已构建：`installer\build\dist\Mistsora-1.0.5-Setup.exe`（455.1 MB，含 `YTDSFX01` 尾巴）。
+  **尚未上传到 GitHub Release** —— 建 Release / 传附件需要 GitHub 认证，本机没有 `gh` 也没有 token。
+- 目标形态：同仓库双前端（Tauri 旧版 + Compose 新版），靠 tag 区分，不删除老源码。
 
 ## 7. 环境注意
 
