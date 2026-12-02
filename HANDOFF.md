@@ -138,8 +138,10 @@ cargo test  --release -p ytd-backend        # 136 通过
 - tag **`1.0.4-MIUIX`**（附注 tag，正文就是 `RELEASE-NOTES-1.0.4-MIUIX.md`）指向 `a6e2142`；
   老 tag `v1.0`–`v1.0.4` 与 `main` 都没动，两套前端靠 tag 区分。
   版本号仍是代码里的 1.0.5，所以产物名是 `Mistsora-1.0.5-Setup.exe`，与 tag 名不同名是有意的。
-- 安装包已构建：`installer\build\dist\Mistsora-1.0.5-Setup.exe`（455.1 MB，含 `YTDSFX01` 尾巴）。
-  **尚未上传到 GitHub Release** —— 建 Release / 传附件需要 GitHub 认证，本机没有 `gh` 也没有 token。
+- 安装包已构建并发布：`installer\build\dist\Mistsora-1.0.5-Setup.exe`（455.1 MB / 477,212,941 字节，
+  含 `YTDSFX01` 尾巴，SHA-256 `39677d19dccb563a99aa5bd6c31538b2b043cba22c806e17c9e5ec1ae623cd37`）。
+- Release 已发布：<https://github.com/FogGlass/YT-Downloader-by-FogGlass/releases/tag/1.0.4-MIUIX>
+  （非草稿、非预发布，附件与本地文件哈希一致）。
 - 目标形态：同仓库双前端（Tauri 旧版 + Compose 新版），靠 tag 区分，不删除老源码。
 
 ## 7. 环境注意
@@ -147,4 +149,8 @@ cargo test  --release -p ytd-backend        # 136 通过
 - 用户机器 `E:\bin` 是 Java 17 JRE，`E:\FFMPEG\bin` 是旧 yt-dlp（2026.10.26）。
   运行时解析会优先命中 `E:\FFMPEG`，导致用旧 yt-dlp；必要时在设置里手动指定运行库目录。
 - YouTube 需住宅代理节点；机房 IP 会报 `Sign in to confirm you're not a bot`（与代码无关）。
+- GitHub 直连经常被重置（`Recv failure: Connection was reset`），但本机系统代理 `127.0.0.1:7890`
+  可用。推送要带代理：`git -c http.proxy=http://127.0.0.1:7890 push`；没有改全局 git 配置。
+- GitHub CLI 装在 `E:\Tools\gh`（用户要求不装 C 盘），配置目录 `E:\Tools\gh\config`，
+  上传发行版资产时设 `GH_CONFIG_DIR` + `HTTPS_PROXY` 再用 `gh release`。
 - 用户对「假装验证通过」极度敏感：任何未经实机验证的改动必须直说。
