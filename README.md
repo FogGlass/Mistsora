@@ -3,8 +3,10 @@
 > 本项目**全程使用 DeepSeek-V4.1Flash 制作**：界面、Rust 后端、安装器与卸载器、
 > 构建脚本与验证工具均由其编写。
 
-一款面向 Windows 的现代桌面视频下载工具。底层使用 **yt-dlp + FFmpeg**，
-上层是 **Tauri 2 + Rust + React 19 + TypeScript + Tailwind CSS v4**。
+一款面向 Windows 的现代桌面视频下载工具。底层使用 **yt-dlp + FFmpeg**，上层有**两套前端**：
+旧版 **Tauri 2 + Rust + React 19 + TypeScript + Tailwind CSS v4**（tag `v1.0`–`v1.0.4`），
+新版 **Kotlin + Compose Desktop + 小米 Miuix**（tag [`1.0.4-MIUIX`](https://github.com/FogGlass/YT-Downloader-by-FogGlass/releases/tag/1.0.4-MIUIX)）。
+两套 UI 共用同一份 Rust 下载逻辑。
 
 它不是"给 yt-dlp 套一层 GUI"：下载队列、暂停/继续、取消、只重试合并、
 历史、收藏、Cookie、代理、字幕、元数据全部由 Rust 后端真实驱动，
@@ -14,10 +16,11 @@
 粘贴链接 → 解析 → 查看信息 → 选择格式 → 下载/合并 → 完成
 ```
 
-> **迁移进行中**：正在把界面从 Tauri + React 迁移到 **Kotlin + Compose Desktop + 小米 Miuix**，
-> Rust 的下载/解析/合并逻辑原样复用。新版代码在 `desktop/`、`installer/`、`backend/`、
-> `setup/`、`bootstrapper/`，构建方式见 [BUILD.md](BUILD.md)。旧版（`src-tauri/` + `src/`）
-> 仍然保留并可独立构建，作为迁移期的对照。
+> **两套前端并存**：Tauri + React 版原样保留（`src/` + `src-tauri/` + `src-setup/`），
+> 可检出 `v1.0.4` 独立构建；Compose 版在 `desktop/`、`installer/`、`backend/`、`setup/`、
+> `bootstrapper/`，构建方式见 [BUILD.md](BUILD.md)。
+> 最新安装包见 [Releases](https://github.com/FogGlass/YT-Downloader-by-FogGlass/releases/latest)
+> （`Mistsora-1.0.5-Setup.exe`，约 455 MiB）。
 
 ---
 
@@ -37,6 +40,9 @@
 ---
 
 ## 快速开始（开发）
+
+> 这一节是 **Tauri + React（旧前端）** 的开发流程。Compose 版的开发运行命令见文末
+> 「[Compose 版（新前端）](#compose-版新前端) → 构建与运行」。
 
 ```powershell
 # 1. 依赖
@@ -349,6 +355,41 @@ npm run build
 
 ---
 
+## Cookies 使用教程
+
+> 新版界面（Compose 版）在「设置 → Cookies → 使用教程」里有同样的内容，展开即可查看。
+
+### 什么时候需要
+
+YouTube 要求登录才能看的视频——**年龄限制、会员专享、私享/不公开**——以及下载时报
+`Sign in to confirm you're not a bot` 时，都要带上账号的 cookie。
+
+### 三种方式怎么选
+
+| 方式 | 适用场景 | 代价 |
+| --- | --- | --- |
+| **不使用** | 只下公开视频 | 遇到风控或受限内容会失败 |
+| **浏览器** | 读本机已登录的 Edge / Chrome / Firefox | 要**先完全退出**浏览器（Cookie 数据库被占用时会读失败）；Chrome / Edge 127+ 有**应用绑定加密**，大概率读不到 |
+| **cookies.txt** | 兼容性最好，**推荐** | 需要手动导出一次，通常几周后过期 |
+
+### 导出 cookies.txt（五步）
+
+1. **装扩展**：在 Chrome / Edge 应用商店装一个能导出 Netscape 格式的扩展，例如开源的
+   [Get cookies.txt LOCALLY](https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc)；
+2. **先登录**：在同一个浏览器里打开 `youtube.com`，确认已经登录；
+3. **导出**：点扩展图标 → Export，得到 `youtube.com_cookies.txt`（或 `cookies.txt`）；
+4. **选文件**：应用「设置 → Cookies」把使用方式选成 `cookies.txt`，用「选择」按钮挑这个文件；
+5. **校验**：点「校验 cookies.txt」，提示是 Netscape 格式就能用；再解析一次视频确认。
+
+### 注意事项
+
+- cookie 等同于账号登录凭证：**不要上传、不要发给别人、不要提交到仓库或云盘**；导出后用不上就删掉。
+- 通常几周就失效。下载又报 `401` / `403`，或提示需要登录时，重新导出一次即可。
+- 更保险的做法：在**无痕窗口**里单独登录再导出，避免把主账号的 cookie 交出去。
+- 应用只把文件路径交给 yt-dlp，**不读取、不保存 cookie 内容**，也不会写进日志、Toast 或命令预览。
+
+---
+
 ## 常见问题
 
 **解析失败，提示「需要登录或通过人机校验」？**
@@ -357,19 +398,10 @@ npm run build
 `Sign in to confirm you're not a bot`。它按 IP + 登录状态判定，与具体视频无关：
 被风控期间**所有链接**都会失败，换播放器客户端、换代理往往也无效，需要提供登录态。
 
-**① 推荐：使用 cookies.txt（可绕过浏览器的 Cookie 加密保护）**
-
-1. 浏览器安装扩展 **Get cookies.txt LOCALLY**（Edge / Chrome 商店均有）；
-2. 打开 `youtube.com`，确认已登录；
-3. 用扩展导出，保存为 `cookies.txt`（例如 `E:\下载\youtube-cookies.txt`）；
-4. 应用「设置 → Cookies」选择 **cookies.txt 文件** 并选中它（面板会校验文件是否可读）；
-5. 回首页重新解析。
-
-**② 浏览器 Cookies**：先**完全退出**浏览器（含后台进程与托盘图标），再在
-「设置 → Cookies」中选择对应浏览器。若提示「无法读取 / 无法解密」，说明浏览器正占用
-Cookie 数据库，或使用了 Edge 127+ 的**应用绑定加密**——这种情况下只能用 ①。
-
-**③ 换网络**（例如手机热点）或稍后重试：这类风控通常几小时到几天后自行解除。
+- **① 推荐：cookies.txt** —— 完整步骤见上面的 [Cookies 使用教程](#cookies-使用教程)；
+- **② 浏览器 Cookies** —— 先完全退出浏览器（含后台进程与托盘图标），再在「设置 → Cookies」
+  中选择对应浏览器；若提示「无法读取 / 无法解密」，说明数据库被占用或撞上了应用绑定加密，只能用 ①；
+- **③ 换网络**（例如手机热点）或稍后重试：这类风控通常几小时到几天后自行解除。
 
 > ⚠️ `cookies.txt` 等同于你的账号登录态：**不要分享、不要提交到仓库或云盘**。
 > 不再需要时，在「设置 → Cookies」切回「不使用 Cookies」；若怀疑泄露，在浏览器中
@@ -420,7 +452,7 @@ schannel 栈，与 yt-dlp 使用的 Python/OpenSSL 栈不同）。这通常来�
 
 ---
 
-## 迁移中：Compose 版（新）
+## Compose 版（新前端）
 
 旧版界面是 Tauri 2 + React 19；新版改为 **Kotlin 2.4 + Compose Desktop 1.13 + Miuix 0.9.5**
 （小米 HyperOS 组件库），Rust 侧的业务代码不重写，只换宿主。
@@ -442,13 +474,29 @@ schannel 栈，与 yt-dlp 使用的 Python/OpenSSL 栈不同）。这通常来�
 ### 已迁移的能力
 
 - 新建下载：链接校验、解析、格式选择、入队；
-- 队列：真实进度、暂停/继续/取消/重试/移除/清理；
+- 队列：真逐帧进度、暂停/继续/取消/重试/移除/清理，已完成行只显示 `100%`；
 - 历史与收藏：列表、打开、定位、移除；
-- 设置：全部 8 个 section，含 Cookie 诊断与 `cookies.txt` 校验；
+- 设置：左侧分类栏（通用 / 下载 / YouTube / Cookies / 网络 / 外观 / 高级），
+  Cookie 诊断与 `cookies.txt` 校验，以及**内嵌的 Cookies 使用教程**（见上文同名章节）；
+- 外观：强调色注入、**壁纸主色相取色**（8 段色相量化，不是"取最饱和的一个像素"）、
+  MiSans 字体与字号分级；
 - 系统集成：无边框 Miuix 窗口、`Ctrl+1..6` 等快捷键、粘贴/拖放、剪贴板监听、
   自绘文件与目录选择器、贴靠布局（按钮 + `Ctrl+Alt+方向键`）、系统深浅色实时跟随；
 - 安装/卸载：Compose 安装器、静默安装 `/S /D=`、单文件 `Setup.exe`、
   `--uninstall` 入口、卸载默认保留数据。
+
+### 构建与运行（Compose 版）
+
+```powershell
+# 开发运行（会从 ..\target\release 找 ytd-backend.exe）
+gradle --no-daemon -p desktop run
+gradle --no-daemon -p installer run
+
+# 三个无头 Rust 二进制
+cargo build --release -p ytd-backend -p ytd-setup -p ytd-bootstrapper
+```
+
+完整的打包流程（app image → installer image → 单文件）见 [BUILD.md](BUILD.md)。
 
 ### 与旧版的差异（有意为之）
 
@@ -460,8 +508,12 @@ schannel 栈，与 yt-dlp 使用的 Python/OpenSSL 栈不同）。这通常来�
 
 - 旧宿主测试：`151 + 12 + 3 + 1` 全部通过；
 - 新后端（复用同一批模块）测试：`136` 全部通过；
-- 应用镜像 145.5 MB，安装器镜像 975.3 MB，单文件安装包 449.4 MB；
-- 仅支持 Windows 11 x64；尚未推送，等待整体审查。
+- 应用镜像 835.3 MB（含内置 FFmpeg + JRE 运行库），安装器镜像 980.8 MB，
+  单文件安装包 **455.1 MiB**（477,212,941 字节）；
+- **已发布**：tag [`1.0.4-MIUIX`](https://github.com/FogGlass/YT-Downloader-by-FogGlass/releases/tag/1.0.4-MIUIX)，
+  附件 `Mistsora-1.0.5-Setup.exe`。tag 名里的 `1.0.4` 表示「在 1.0.4 基础上换前端」，
+  程序内部版本号仍是 `1.0.5`，所以产物名带 1.0.5；
+- 仅支持 Windows 11 x64。
 
 
 
