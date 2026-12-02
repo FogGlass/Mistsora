@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "backend",
+    "setup",
+    "bootstrapper",
+]
+# The legacy Tauri hosts have their own pipelines and lock files. Without this they would
+# be captured by the workspace above and refuse to build ("believes it's in a workspace").
+exclude = [
+    "src-tauri",
+    "src-setup",
+]
+
+# One release profile for every headless binary: they are all shipped to users, so size
+# matters more than throughput, and a single profile keeps the three crates consistent.
+# `src-tauri` (the legacy Tauri host) stays outside this workspace on purpose: it has its
+# own Tauri build pipeline and lock file.
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "z"
+strip = true
+panic = "abort"
+incremental = false

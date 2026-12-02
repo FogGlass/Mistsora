@@ -1,0 +1,37 @@
+[package]
+name = "ytd-backend"
+version = "1.0.5"
+edition = "2021"
+description = "Headless JSON-RPC backend for Mistsora (Kotlin/Compose host)"
+rust-version = "1.77.2"
+
+# The shared sources live in src-tauri/src and are included by path. This keeps one
+# copy of the business logic while the Tauri host and the headless host coexist.
+[[bin]]
+name = "ytd-backend"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+regex = "1"
+sha2 = "0.10"
+hex = "0.4"
+uuid = { version = "1", features = ["v4", "serde"] }
+url = "2"
+walkdir = "2"
+
+tokio = { version = "1", features = [
+    "process",
+    "io-util",
+    "io-std",
+    "sync",
+    "time",
+    "macros",
+    "rt-multi-thread",
+] }
+
+
+

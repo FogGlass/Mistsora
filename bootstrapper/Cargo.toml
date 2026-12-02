@@ -1,0 +1,17 @@
+[package]
+name = "ytd-bootstrapper"
+version = "1.0.5"
+edition = "2021"
+description = "Single-file launcher for the Mistsora installer"
+license = "MIT"
+
+[[bin]]
+name = "MistsoraSetup"
+path = "src/main.rs"
+
+
+
+
+
+[build-dependencies]
+winres = "0.1"

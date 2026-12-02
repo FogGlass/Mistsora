@@ -1,0 +1,24 @@
+[package]
+name = "ytd-setup"
+version = "1.0.5"
+edition = "2021"
+description = "Headless installer engine for Mistsora"
+license = "MIT"
+
+[[bin]]
+name = "ytd-setup"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Storage_FileSystem",
+] }
+
+
+
