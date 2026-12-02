@@ -292,7 +292,7 @@ mod tests {
 
     #[test]
     fn paths_cannot_escape_the_target() {
-        let target = Path::new(r"E:\YT Downloader");
+        let target = Path::new(r"E:\Mistsora");
         assert!(safe_join(target, "runtime/FFMPEG-9.0/bin/ffmpeg.exe").is_ok());
         assert!(safe_join(target, "data/config/settings.json").is_ok());
         assert!(safe_join(target, "../evil.exe").is_err());
@@ -346,3 +346,4 @@ mod tests {
         assert!(matches!(result, Err(SetupError::Cancelled)));
     }
 }
+

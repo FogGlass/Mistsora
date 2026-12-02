@@ -1,4 +1,4 @@
-# YT Downloader
+# Mistsora
 
 > 本项目**全程使用 DeepSeek-V4.1Flash 制作**：界面、Rust 后端、安装器与卸载器、
 > 构建脚本与验证工具均由其编写。
@@ -13,6 +13,11 @@
 ```
 粘贴链接 → 解析 → 查看信息 → 选择格式 → 下载/合并 → 完成
 ```
+
+> **迁移进行中**：正在把界面从 Tauri + React 迁移到 **Kotlin + Compose Desktop + 小米 Miuix**，
+> Rust 的下载/解析/合并逻辑原样复用。新版代码在 `desktop/`、`installer/`、`backend/`、
+> `setup/`、`bootstrapper/`，构建方式见 [BUILD.md](BUILD.md)。旧版（`src-tauri/` + `src/`）
+> 仍然保留并可独立构建，作为迁移期的对照。
 
 ---
 
@@ -64,7 +69,7 @@ runtime\FFMPEG-9.0\bin\ffplay.exe
 | yt-dlp | `2026.11.23` |
 | FFmpeg / FFprobe / FFplay | `2026-11-23-git-05c674c913-full_build`（gyan.dev） |
 
-发布时 `scripts\build.ps1` 会把整个目录原样复制到 `release\YT Downloader\runtime\FFMPEG-9.0`，
+发布时 `scripts\build.ps1` 会把整个目录原样复制到 `release\Mistsora\runtime\FFMPEG-9.0`，
 并校验三个可执行文件确实可运行；安装包载荷同样来自这份副本，因此安装版与开发版使用同一套二进制。
 
 ### 环境变量（开发/测试）
@@ -96,13 +101,13 @@ pwsh -File scripts\build.ps1
 
 ```
 release\
-├─ YT Downloader\                    ← 便携版（整目录复制即可运行）
-│  ├─ YTDownloader.exe
+├─ Mistsora\                    ← 便携版（整目录复制即可运行）
+│  ├─ Mistsora.exe
 │  ├─ README.txt
 │  ├─ runtime\FFMPEG-9.0\            ← 完整内置运行库
 │  └─ data\                          ← 数据骨架
 └─ installer\
-   └─ YT Downloader Setup.exe        ← 正式安装包（单文件）
+   └─ Mistsora Setup.exe        ← 正式安装包（单文件）
 ```
 
 构建日志会写入 `release\build.log`。
@@ -131,14 +136,14 @@ release\
 | 界面 | 单窗口三步：选项 → 进度 → 完成；无传统向导式"下一步"链 |
 | 安装目录 | 默认取安装包所在盘（非 C 盘）；否则剩余空间最大的非 C 固定盘；再否则 `%LOCALAPPDATA%\Programs` |
 | 快捷方式 | 开始菜单（含卸载入口）+ 桌面，均可在界面中关闭 |
-| 卸载信息 | `HKCU\...\Uninstall\YT Downloader`（显示在"应用和功能"中） |
+| 卸载信息 | `HKCU\...\Uninstall\Mistsora`（显示在"应用和功能"中） |
 | 免管理员 | 全部为当前用户范围，不写系统目录、不需要 UAC |
 | 卸载 | 删除程序文件与快捷方式；**默认保留全部用户数据** |
 
 命令行（便于批量部署与自动化验证）：
 
 ```powershell
-"YT Downloader Setup.exe" --silent --dir=E:\Apps\YTDownloader [--no-shortcuts] [--no-launch]
+"Mistsora Setup.exe" --silent --dir=E:\Apps\Mistsora [--no-shortcuts] [--no-launch]
 "<安装目录>\uninstall.exe" --uninstall --silent [--remove-app-data] [--remove-downloads]
 ```
 
@@ -149,7 +154,7 @@ release\
 
 ```powershell
 # 1) 载荷内容与体积（会断言不含任何开发目录）
-python scripts\make_payload.py verify "release\installer\YT Downloader Setup.exe"
+python scripts\make_payload.py verify "release\installer\Mistsora Setup.exe"
 
 # 2) 真实安装 → 启动检查 → 卸载（含用户数据保留验证）
 powershell -ExecutionPolicy Bypass -File scripts\verify-installer.ps1
@@ -190,7 +195,7 @@ node scripts\verify-release.mjs
 ```
 
 `verify-release.mjs` 会启动
-`release\YT Downloader\YTDownloader.exe`，连接它自己创建的 WebView2，
+`release\Mistsora\Mistsora.exe`，连接它自己创建的 WebView2，
 断言加载地址是 `http://tauri.localhost/`（内嵌资源）而不是 dev 服务器，
 并检查标题、React 挂载、设计令牌、界面文案，同时输出截图与启动日志。
 
@@ -215,8 +220,8 @@ node scripts\verify-release.mjs
 产物结构：
 
 ```
-release\YT Downloader\
-├── YTDownloader.exe
+release\Mistsora\
+├── Mistsora.exe
 ├── README.txt
 ├── runtime\FFMPEG-9.0\        ← 完整复制，不只是三个 exe
 │   ├── bin\{yt-dlp,ffmpeg,ffprobe,ffplay}.exe
@@ -226,7 +231,7 @@ release\YT Downloader\
     └── webview\               ← WebView2 用户目录（不落 %LOCALAPPDATA%）
 ```
 
-把整个 `YT Downloader` 文件夹拷到任意一台**没有安装 FFmpeg / yt-dlp / Python**
+把整个 `Mistsora` 文件夹拷到任意一台**没有安装 FFmpeg / yt-dlp / Python**
 的 Windows 机器，双击即可运行。
 
 ---
@@ -412,4 +417,51 @@ schannel 栈，与 yt-dlp 使用的 Python/OpenSSL 栈不同）。这通常来�
 本应用不绕过 DRM、付费墙或任何访问控制，只调用上述工具处理用户自己有权获取的内容。
 
 本项目全程使用 **DeepSeek-V4.1Flash** 制作，特此致谢。
+
+---
+
+## 迁移中：Compose 版（新）
+
+旧版界面是 Tauri 2 + React 19；新版改为 **Kotlin 2.4 + Compose Desktop 1.13 + Miuix 0.9.5**
+（小米 HyperOS 组件库），Rust 侧的业务代码不重写，只换宿主。
+
+### 结构
+
+| 路径 | 作用 |
+| --- | --- |
+| `desktop/` | 应用界面（Compose + Miuix + MiSans），打包为 `Mistsora.exe` |
+| `installer/` | 安装器界面，同一套 Miuix 主题 |
+| `backend/` | `ytd-backend.exe`：stdio JSON-RPC，复用 `src-tauri/src/**` |
+| `setup/` | `ytd-setup.exe`：安装/卸载引擎，复用 `src-setup/src/platform.rs` |
+| `bootstrapper/` | 单文件安装包的引导器 |
+| `Cargo.toml` | workspace：上面三个 Rust crate |
+
+三个 Rust 二进制通过 `#[path]` 引用旧宿主的源码，因此下载逻辑、Cookie 诊断、合并计划等
+**只有一份实现**，两套宿主行为一致。
+
+### 已迁移的能力
+
+- 新建下载：链接校验、解析、格式选择、入队；
+- 队列：真实进度、暂停/继续/取消/重试/移除/清理；
+- 历史与收藏：列表、打开、定位、移除；
+- 设置：全部 8 个 section，含 Cookie 诊断与 `cookies.txt` 校验；
+- 系统集成：无边框 Miuix 窗口、`Ctrl+1..6` 等快捷键、粘贴/拖放、剪贴板监听、
+  自绘文件与目录选择器、贴靠布局（按钮 + `Ctrl+Alt+方向键`）、系统深浅色实时跟随；
+- 安装/卸载：Compose 安装器、静默安装 `/S /D=`、单文件 `Setup.exe`、
+  `--uninstall` 入口、卸载默认保留数据。
+
+### 与旧版的差异（有意为之）
+
+- 窗口固定为**不透明 Miuix 表面**，不再使用 Mica/Acrylic；
+- 无边框窗口没有 `WM_NCHITTEST`，系统贴靠面板改为应用内「贴靠」按钮；
+- 安装包从自解压单 exe 改为「目录式 payload + 引导器」，便于增量替换与校验。
+
+### 状态
+
+- 旧宿主测试：`151 + 12 + 3 + 1` 全部通过；
+- 新后端（复用同一批模块）测试：`136` 全部通过；
+- 应用镜像 145.5 MB，安装器镜像 975.3 MB，单文件安装包 449.4 MB；
+- 仅支持 Windows 11 x64；尚未推送，等待整体审查。
+
+
 

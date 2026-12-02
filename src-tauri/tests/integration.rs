@@ -487,6 +487,7 @@ async fn live_probe_returns_selectable_formats() {
         &roots,
         &tools,
         Arc::new(ProcessRegistry::new()),
+        "probe",
         // Big Buck Bunny — Creative Commons, published by the Blender Foundation.
         "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
         false,

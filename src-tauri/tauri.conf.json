@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "YT Downloader",
-  "version": "1.0.4",
+  "productName": "Mistsora",
+  "version": "1.0.5",
   "identifier": "com.ytdownloader.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "YT Downloader",
+        "title": "Mistsora",
         "width": 1320,
         "height": 860,
         "minWidth": 1024,
@@ -45,9 +45,12 @@
       "icons/icon.ico"
     ],
     "resources": [],
-    "copyright": "YT Downloader",
+    "copyright": "Mistsora",
     "category": "Utility",
     "shortDescription": "Modern video downloader built on yt-dlp and FFmpeg",
-    "longDescription": "YT Downloader is a modern desktop workbench for downloading video and audio with yt-dlp and FFmpeg. It ships its own runtime, keeps every byte of user data beside the application and never touches the system drive."
+    "longDescription": "Mistsora is a modern desktop workbench for downloading video and audio with yt-dlp and FFmpeg. It ships its own runtime, keeps every byte of user data beside the application and never touches the system drive."
   }
 }
+
+
+

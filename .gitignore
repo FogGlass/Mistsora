@@ -38,5 +38,20 @@ desktop.ini
 .env
 .env.local
 
+# Kotlin / Compose Desktop build output.
+/desktop/build
+/desktop/.gradle
+/desktop/.kotlin
+
+# Headless backend build output.
+/backend/target
+
 # Local probe/verification output.
 .caches/
+/setup/target
+/installer/build
+/installer/.gradle
+/installer/.kotlin
+/bootstrapper/target
+/installer/build/dist
+/target

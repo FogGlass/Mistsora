@@ -135,25 +135,25 @@ pub fn run_install(
                     if let Err(error) = std::fs::create_dir_all(&folder) {
                         warnings.push(format!("无法创建开始菜单文件夹：{error}"));
                     } else {
-                        let app_lnk = folder.join("YT Downloader.lnk");
+                        let app_lnk = folder.join("Mistsora.lnk");
                         match platform::create_shortcut(&ShortcutSpec {
                             lnk: &app_lnk,
                             target: &app_exe,
                             arguments: "",
                             working_directory: &destination,
-                            description: "YT Downloader",
+                            description: "Mistsora",
                         }) {
                             Ok(()) => created_shortcuts.push(app_lnk),
                             Err(error) => warnings.push(error.to_string()),
                         }
 
-                        let uninstall_lnk = folder.join("卸载 YT Downloader.lnk");
+                        let uninstall_lnk = folder.join("卸载 Mistsora.lnk");
                         match platform::create_shortcut(&ShortcutSpec {
                             lnk: &uninstall_lnk,
                             target: &uninstaller,
                             arguments: "--uninstall",
                             working_directory: &destination,
-                            description: "卸载 YT Downloader",
+                            description: "卸载 Mistsora",
                         }) {
                             Ok(()) => created_shortcuts.push(uninstall_lnk),
                             Err(error) => warnings.push(error.to_string()),
@@ -167,13 +167,13 @@ pub fn run_install(
         if options.desktop_shortcut {
             match platform::desktop() {
                 Some(folder) => {
-                    let lnk = folder.join("YT Downloader.lnk");
+                    let lnk = folder.join("Mistsora.lnk");
                     match platform::create_shortcut(&ShortcutSpec {
                         lnk: &lnk,
                         target: &app_exe,
                         arguments: "",
                         working_directory: &destination,
-                        description: "YT Downloader",
+                        description: "Mistsora",
                     }) {
                         Ok(()) => created_shortcuts.push(lnk),
                         Err(error) => warnings.push(error.to_string()),
@@ -416,8 +416,9 @@ mod tests {
         assert!(validate_target(Path::new(r"E:\")).is_err());
         assert!(validate_target(Path::new(r"C:\Windows\System32")).is_err());
         assert!(validate_target(Path::new(r"C:\Program Files\Windows Apps")).is_err());
-        assert!(validate_target(Path::new(r"E:\YT Downloader")).is_ok());
+        assert!(validate_target(Path::new(r"E:\Mistsora")).is_ok());
         assert!(validate_target(Path::new("relative\\path")).is_err());
         assert!(validate_target(Path::new("")).is_err());
     }
 }
+

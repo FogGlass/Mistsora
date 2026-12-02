@@ -13,12 +13,12 @@ use std::process::Command;
 use crate::SetupError;
 
 /// Folder name created inside the chosen location, and the key used everywhere else.
-pub const APP_DIR_NAME: &str = "YT Downloader";
-pub const APP_EXE_NAME: &str = "YTDownloader.exe";
+pub const APP_DIR_NAME: &str = "Mistsora";
+pub const APP_EXE_NAME: &str = "Mistsora.exe";
 pub const UNINSTALLER_NAME: &str = "uninstall.exe";
-pub const PRODUCT_NAME: &str = "YT Downloader";
+pub const PRODUCT_NAME: &str = "Mistsora";
 pub const REGISTRY_KEY: &str =
-    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\YT Downloader";
+    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mistsora";
 
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -569,7 +569,7 @@ mod tests {
         if has_non_system_volume {
             assert!(!text.starts_with("C:"), "默认目录不应落在系统盘：{text}");
         }
-        assert!(text.ends_with("YT DOWNLOADER"));
+        assert!(text.ends_with("MISTSORA"));
     }
 
     #[test]
@@ -585,3 +585,5 @@ mod tests {
         assert!(free_space(Path::new(r"E:\")).unwrap_or(0) > 0);
     }
 }
+
+

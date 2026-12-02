@@ -129,6 +129,13 @@ pub fn runtime_candidates(override_dir: Option<&Path>) -> Vec<PathBuf> {
         candidates.push(app_dir.join("runtime").join("FFMPEG-9.0").join("bin"));
     }
 
+    // The Kotlin host may launch a release-built sidecar from `backend/target/release`
+    // while the application root is still the repository. This override keeps the
+    // development runtime identical to the shipped one without consulting PATH.
+    if let Some(root) = std::env::var_os("YTD_APP_DIR") {
+        candidates.push(PathBuf::from(root).join(BUNDLED_RUNTIME_REL));
+    }
+
     // The project's own copy wins over the machine-wide development tree: a debug build
     // must exercise exactly the binaries that a release build would ship.
     if cfg!(debug_assertions) {

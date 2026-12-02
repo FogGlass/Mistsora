@@ -40,11 +40,21 @@ use std::sync::Arc;
 
 use tauri::{Emitter, Manager, WindowEvent};
 
+use crate::core::events::EventSink;
 use crate::core::logging::{self, LogLevel};
 use crate::core::paths;
 
 /// Set once the user has confirmed closing from the in-app dialog.
 pub struct ExitState(pub AtomicBool);
+
+/// Tauri adapter for the host-neutral event sink used by the backend modules.
+struct TauriEventSink(tauri::AppHandle);
+
+impl EventSink for TauriEventSink {
+    fn emit(&self, event: &str, payload: serde_json::Value) {
+        let _ = self.0.emit(event, payload);
+    }
+}
 
 pub fn run() {
     // WebView2 keeps its browser profile beside the application data. Without this
@@ -63,8 +73,9 @@ pub fn run() {
             let roots = paths::resolve_data_roots().map_err(|error| error.to_string())?;
             roots.ensure().map_err(|error| error.to_string())?;
 
+            let sink: Arc<dyn EventSink> = Arc::new(TauriEventSink(app.handle().clone()));
             logging::init(roots.log_file(), LogLevel::Info);
-            logging::attach_app(app.handle().clone());
+            logging::attach_sink(sink.clone());
 
             log_info!(
                 "app",
@@ -118,7 +129,7 @@ pub fn run() {
                 roots.clone(),
                 registry.clone(),
             );
-            manager.attach_app(app.handle().clone());
+            manager.attach_sink(sink);
 
             // Native title bar only when the user asked for it.
             let snapshot = settings.snapshot();

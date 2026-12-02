@@ -183,7 +183,7 @@ pub fn run_uninstall(
         }
     }
     if let Some(desktop) = platform::desktop() {
-        let lnk = desktop.join("YT Downloader.lnk");
+        let lnk = desktop.join("Mistsora.lnk");
         if lnk.exists() {
             platform::remove_path(&lnk);
             removed.push(lnk.to_string_lossy().to_string());
@@ -351,3 +351,4 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
+

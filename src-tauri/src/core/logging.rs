@@ -7,11 +7,12 @@
 use std::collections::VecDeque;
 use std::io::Write;
 use std::path::PathBuf;
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use chrono::Local;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter};
+
+use super::events::EventSink;
 
 const RING_CAPACITY: usize = 600;
 
@@ -47,7 +48,7 @@ struct LoggerState {
     entries: VecDeque<LogEntry>,
     file: Option<PathBuf>,
     min_level: LogLevel,
-    app: Option<AppHandle>,
+    sink: Option<Arc<dyn EventSink>>,
 }
 
 static LOGGER: OnceLock<Mutex<LoggerState>> = OnceLock::new();
@@ -58,7 +59,7 @@ fn state() -> &'static Mutex<LoggerState> {
             entries: VecDeque::with_capacity(RING_CAPACITY),
             file: None,
             min_level: LogLevel::Info,
-            app: None,
+            sink: None,
         })
     })
 }
@@ -75,12 +76,12 @@ pub fn init(file: PathBuf, min_level: LogLevel) {
     guard.min_level = min_level;
 }
 
-pub fn attach_app(app: AppHandle) {
+pub fn attach_sink(sink: Arc<dyn EventSink>) {
     let mut guard = match state().lock() {
         Ok(guard) => guard,
         Err(poisoned) => poisoned.into_inner(),
     };
-    guard.app = Some(app);
+    guard.sink = Some(sink);
 }
 
 pub fn set_min_level(level: LogLevel) {
@@ -162,12 +163,14 @@ pub fn log(level: LogLevel, scope: &str, message: impl Into<String>) {
     if guard.entries.len() >= RING_CAPACITY {
         guard.entries.pop_front();
     }
-    let app = guard.app.clone();
+    let sink = guard.sink.clone();
     guard.entries.push_back(entry.clone());
     drop(guard);
 
-    if let Some(app) = app {
-        let _ = app.emit("app:log", &entry);
+    if let Some(sink) = sink {
+        if let Ok(payload) = serde_json::to_value(&entry) {
+            sink.emit("app:log", payload);
+        }
     }
 }
 

@@ -1,9 +1,9 @@
 {
-  "name": "yt-downloader",
+  "name": "mistsora",
   "private": true,
-  "version": "1.0.4",
+  "version": "1.0.5",
   "type": "module",
-  "description": "YT Downloader - a modern desktop workbench for downloading video with yt-dlp and FFmpeg",
+  "description": "Mistsora — Open-source Media Downloader built with yt-dlp and FFmpeg",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -51,3 +51,6 @@
     "vite": "^7.1.12"
   }
 }
+
+
+

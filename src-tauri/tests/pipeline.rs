@@ -1,4 +1,4 @@
-﻿//! End-to-end pipeline tests driven through the real [`DownloadManager`].
+//! End-to-end pipeline tests driven through the real [`DownloadManager`].
 //!
 //! These are the tests that answer "does it actually download?" — they enqueue a real
 //! task, let the backend probe, download both streams, mux them with FFmpeg, verify
@@ -155,6 +155,7 @@ async fn smallest_pair(roots: &DataRoots) -> (FormatSelection, Option<FormatOpti
         roots,
         &tools,
         Arc::new(ProcessRegistry::new()),
+        "probe",
         TEST_URL,
         false,
         false,

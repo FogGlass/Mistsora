@@ -190,6 +190,21 @@ impl ProcessRegistry {
     pub fn active_count(&self) -> usize {
         self.inner.lock().map(|map| map.len()).unwrap_or(0)
     }
+
+    /// Terminate every process this registry owns.
+    ///
+    /// The headless backend calls this when its stdin closes, so an exiting UI can
+    /// never leave yt-dlp or FFmpeg writing to disk in the background.
+    pub fn cancel_all(&self) {
+        let handles: Vec<Arc<ProcessHandle>> = self
+            .inner
+            .lock()
+            .map(|map| map.values().cloned().collect())
+            .unwrap_or_default();
+        for handle in handles {
+            handle.cancel();
+        }
+    }
 }
 
 pub type LineSink = Arc<dyn Fn(ProcessStream, &str) + Send + Sync>;

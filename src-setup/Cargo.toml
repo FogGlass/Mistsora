@@ -1,8 +1,8 @@
 [package]
 name = "yt-downloader-setup"
 version = "1.0.4"
-description = "YT Downloader installer and uninstaller"
-authors = ["YT Downloader"]
+description = "Mistsora installer and uninstaller"
+authors = ["Mistsora"]
 edition = "2021"
 rust-version = "1.77.2"
 
@@ -43,3 +43,4 @@ lto = true
 opt-level = "z"
 strip = true
 panic = "abort"
+

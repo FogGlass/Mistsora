@@ -32,11 +32,16 @@ pub use progress::{PostProcessUpdate, ProgressUpdate, PROGRESS_PREFIX};
 /// `ignore_cookies` performs the probe as if no browser cookies were configured. It is
 /// the fallback offered when a browser's cookie store cannot be read — the parse is
 /// re-run rather than the task being abandoned.
+///
+/// `registry_key` is the key the child process is registered under. Interactive probes
+/// pass `"probe"` so `cancel_probe` can stop them; a queue task passes its task id so
+/// pause/cancel keep working while the task is still resolving its formats.
 pub async fn probe(
     settings: &AppSettings,
     roots: &DataRoots,
     tools: &ToolSet,
     registry: Arc<ProcessRegistry>,
+    registry_key: &str,
     url: &str,
     playlist: bool,
     ignore_cookies: bool,
@@ -82,7 +87,7 @@ pub async fn probe(
     };
 
     log_info!("ytdlp", "probing {}", url);
-    let outcome = run_process(spec, registry, "probe".into(), sink).await?;
+    let outcome = run_process(spec, registry, registry_key.into(), sink).await?;
 
     if outcome.cancelled {
         return Err(AppError::Message("解析已取消".into()));

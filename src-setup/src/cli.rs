@@ -5,10 +5,10 @@
 //! run without a person clicking through a window.
 //!
 //! ```text
-//! YT Downloader Setup.exe                                  interactive install
-//! YT Downloader Setup.exe --silent --dir=E:\App            unattended install
+//! Mistsora Setup.exe                                  interactive install
+//! Mistsora Setup.exe --silent --dir=E:\App            unattended install
 //!   [--no-shortcuts] [--no-launch] [--log=path]
-//! YT Downloader Setup.exe --uninstall [--silent]           uninstall
+//! Mistsora Setup.exe --uninstall [--silent]           uninstall
 //!   [--remove-app-data] [--remove-downloads] [--log=path]
 //! ```
 
@@ -128,10 +128,10 @@ mod tests {
 
     #[test]
     fn silent_install_arguments_are_understood() {
-        let cli = parse(&["--silent", r"--dir=E:\YT Downloader", "--no-launch"]);
+        let cli = parse(&["--silent", r"--dir=E:\Mistsora", "--no-launch"]);
         assert!(cli.silent);
         assert!(!cli.uninstall);
-        assert_eq!(cli.dir, Some(PathBuf::from(r"E:\YT Downloader")));
+        assert_eq!(cli.dir, Some(PathBuf::from(r"E:\Mistsora")));
         assert!(cli.no_launch);
         assert!(!cli.no_shortcuts);
     }
@@ -162,3 +162,4 @@ mod tests {
         assert!(!cli.silent);
     }
 }
+

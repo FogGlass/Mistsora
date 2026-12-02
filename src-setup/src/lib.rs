@@ -1,4 +1,4 @@
-//! YT Downloader — installer and uninstaller.
+//! Mistsora — installer and uninstaller.
 //!
 //! One executable performs both roles. Launched normally it installs; launched with
 //! `--uninstall` (which is how the shortcut created at install time invokes it) it
@@ -206,7 +206,7 @@ pub fn run() {
             commands::setup_payload_summary,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running YT Downloader Setup");
+        .expect("error while running Mistsora Setup");
 }
 
 /// Perform one unattended operation and return the process exit code.
@@ -326,3 +326,4 @@ mod tests {
         assert!(!matches(""));
     }
 }
+

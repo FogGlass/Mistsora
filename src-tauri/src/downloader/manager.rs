@@ -16,10 +16,10 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use tauri::{AppHandle, Emitter};
 use tokio::sync::Notify;
 
 use crate::core::error::{AppError, AppResult};
+use crate::core::events::EventSink;
 use crate::core::fs_util;
 use crate::core::paths::DataRoots;
 use crate::models::library::{HistoryEntry, HistoryStatus};
@@ -69,7 +69,7 @@ pub struct DownloadManager {
     /// The original request per task, so a resume keeps the URL, output folder and
     /// format selection even though the queue itself is not persisted.
     requests: Mutex<HashMap<String, DownloadRequest>>,
-    app: OnceLock<AppHandle>,
+    sink: OnceLock<Arc<dyn EventSink>>,
     active: AtomicUsize,
     notify: Notify,
     scheduler: AtomicBool,
@@ -103,7 +103,7 @@ impl DownloadManager {
             tasks: Mutex::new(Vec::new()),
             runtime: Mutex::new(HashMap::new()),
             requests: Mutex::new(HashMap::new()),
-            app: OnceLock::new(),
+            sink: OnceLock::new(),
             active: AtomicUsize::new(0),
             notify: Notify::new(),
             scheduler: AtomicBool::new(false),
@@ -111,8 +111,8 @@ impl DownloadManager {
         })
     }
 
-    pub fn attach_app(&self, app: AppHandle) {
-        let _ = self.app.set(app);
+    pub fn attach_sink(&self, sink: Arc<dyn EventSink>) {
+        let _ = self.sink.set(sink);
     }
 
     // -----------------------------------------------------------------------
@@ -161,11 +161,13 @@ impl DownloadManager {
             .unwrap_or_default()
     }
 
-    fn emit(&self, event: &str, payload: impl serde::Serialize + Clone) {
-        if let Some(app) = self.app.get() {
-            if let Err(error) = app.emit(event, payload) {
-                log_debug!("events", "emit {event} failed: {error}");
-            }
+    fn emit(&self, event: &str, payload: impl serde::Serialize) {
+        let Some(sink) = self.sink.get() else {
+            return;
+        };
+        match serde_json::to_value(payload) {
+            Ok(value) => sink.emit(event, value),
+            Err(error) => log_debug!("events", "serialise {event} failed: {error}"),
         }
     }
 
@@ -279,7 +281,7 @@ impl DownloadManager {
         }
 
         let manager = self.clone();
-        tauri::async_runtime::spawn(async move {
+        tokio::spawn(async move {
             loop {
                 let concurrency = manager
                     .settings
@@ -300,7 +302,7 @@ impl DownloadManager {
                     manager.active.fetch_add(1, Ordering::SeqCst);
                     started_any = true;
                     let manager = manager.clone();
-                    tauri::async_runtime::spawn(async move {
+                    tokio::spawn(async move {
                         run_task(manager.clone(), id.clone()).await;
                         manager.active.fetch_sub(1, Ordering::SeqCst);
                         manager.notify.notify_one();
@@ -1015,6 +1017,7 @@ async fn prepare(manager: &Arc<DownloadManager>, id: &str) -> AppResult<RunConte
             &roots,
             &tools,
             manager.registry.clone(),
+            id,
             &request.url,
             ytdlp::is_playlist_url(&request.url),
             request.ignore_cookies.unwrap_or(false),
