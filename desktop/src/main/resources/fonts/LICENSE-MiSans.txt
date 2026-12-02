@@ -1,0 +1,13 @@
+MiSans font notice
+==================
+
+This application uses the MiSans font family.
+
+Copyright (c) Xiaomi Inc. All rights reserved.
+MiSans is free for personal and commercial use under the MiSans Font
+Intellectual Property License. The font files are bundled unmodified.
+
+License and download: https://hyperos.mi.com/font/download
+About: https://hyperos.mi.com/font/zh/about/
+
+The license requires this application to state that it uses MiSans.
